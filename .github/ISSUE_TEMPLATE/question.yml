@@ -1,0 +1,28 @@
+name: Question
+description: Ask how an Effect House feature works.
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public.** Questions are about Effect House features only. For your own account or a specific effect's review, use TikTok support.
+        Don't include usernames, user IDs, email addresses, account details, or screenshots that show personal information.
+  - type: input
+    id: version
+    attributes:
+      label: Effect House version
+      placeholder: "5.17.0"
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What you're trying to do, and what you've tried.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before you submit
+      options:
+        - label: This question is about an Effect House feature, and it contains no personal or account information.
+          required: true

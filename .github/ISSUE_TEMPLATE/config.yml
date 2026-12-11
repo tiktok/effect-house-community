@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://security.bytedance.com/src
+    about: Please don't open a public issue for a security problem. Report it privately to the ByteDance security team (see SECURITY.md).
+  - name: Account, login or effect review problems
+    url: https://support.tiktok.com
+    about: Problems with your own account or a specific effect go to TikTok support, not here. This page is public.
+  - name: Effect House guides
+    url: https://effecthouse.tiktok.com/learn/guides/
+    about: Documentation and tutorials for Effect House.
+  - name: Effect House community (Discord)
+    url: https://discord.gg/effecthouse
+    about: Questions and help from other creators.

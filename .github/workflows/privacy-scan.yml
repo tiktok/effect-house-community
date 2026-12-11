@@ -1,0 +1,84 @@
+# Copyright (c) 2026 ByteDance Ltd. and/or its affiliates.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Flags issues and comments that look like they contain personal data:
+# email addresses, phone numbers, long ID-like numbers, links carrying a token
+# or key, or pasted logs. It is a best-effort check, not a guarantee: it cannot
+# see screenshots or every shape of personal data. It never edits what
+# people wrote: rewriting text can race the author's own edit and bring back
+# content they removed. A flagged issue gets a label and one notice, and a
+# maintainer removes the data and deletes the old revision from the history.
+
+name: Privacy scan
+
+on:
+  issues:
+    types: [opened, edited]
+  # Comment moderation needs this trigger. It is safe here: the job checks out
+  # and runs no contributor code, never puts issue or comment text into code
+  # it executes, holds only issues: write, and skips pull request comments.
+  issue_comment: # zizmor: ignore[dangerous-triggers]
+    types: [created, edited]
+
+permissions:
+  issues: write
+
+jobs:
+  scan:
+    # Issues only: issue_comment also fires for pull request comments.
+    if: ${{ !github.event.issue.pull_request }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # One run per issue at a time, so two quick edits cannot post two notices.
+    concurrency:
+      group: privacy-scan-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b  # v7.1.0
+        with:
+          script: |
+            const LABEL = 'privacy-review';
+            const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+            // TikTok user and device IDs are 15+ digits; versions and dates are shorter.
+            const LONG_ID = /(?<![\d.])\d{15,}(?![\d.])/g;
+            // International (+1 415 555 0100) or grouped (415-555-0100, (415) 555 0100) phone numbers.
+            const PHONE = /(?<![\w.])(?:\+\d{1,3}[ .-]?)?(?:\(\d{2,4}\)|\d{2,4})[ .-]\d{3,4}[ .-]\d{3,4}(?![\w.])/g;
+            // A link whose query carries a credential: ?token=, &key=, access_token=, sig=, …
+            const SECRET_URL = /https?:\/\/\S+[?&](?:access_)?(?:token|key|api_key|apikey|secret|sig|signature|password)=[^&\s]+/gi;
+            const LOG_LINE = /^\s*(\[?\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}|\d{2}:\d{2}:\d{2}[.,]\d{3}|at \S+ \(|\[(info|warn|error|debug)\])/i;
+            // A short stack trace is enough to carry paths and IDs.
+            const LOG_LINES_LIMIT = 10;
+
+            const isComment = context.eventName === 'issue_comment';
+            const target = isComment ? context.payload.comment : context.payload.issue;
+            const body = target.body || '';
+            const title = isComment ? '' : (context.payload.issue.title || '');
+
+            // A fresh copy per check without the stateful g and y flags (a /g regex keeps lastIndex
+            // between test() calls); every other flag, such as i, is kept.
+            const has = (re, ...texts) => texts.some(t => new RegExp(re.source, re.flags.replace(/[gy]/g, '')).test(t));
+            const found = [];
+            if (has(EMAIL, body, title)) found.push('an email address');
+            if (has(LONG_ID, body, title)) found.push('an ID-like number');
+            if (has(PHONE, body, title)) found.push('a phone number');
+            if (has(SECRET_URL, body, title)) found.push('a link carrying a token or key');
+            const logLines = body.split('\n').filter(l => LOG_LINE.test(l)).length;
+            if (logLines >= LOG_LINES_LIMIT) found.push('a pasted log');
+            if (found.length === 0) return;
+
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.issue.number;
+            // One notice per issue. Read the labels as they are now, not as the event saw them:
+            // runs are serialized per issue, so an earlier run may have labelled it since.
+            const { data: current } = await github.rest.issues.listLabelsOnIssue({ owner, repo, issue_number });
+            const alreadyLabelled = current.some(l => l.name === LABEL);
+            await github.rest.issues.addLabels({ owner, repo, issue_number, labels: [LABEL] });
+            if (alreadyLabelled) return;
+            await github.rest.issues.createComment({
+              owner, repo, issue_number,
+              body: [
+                `This issue may contain ${found.join(' and ')}, so it has been flagged for a maintainer, who will remove any personal information. You can also edit your post to remove it now.`,
+                '',
+                'This page is public. Please keep issues to Effect House features, and leave out usernames, user IDs, email addresses, account details and logs. For a problem with your own account, contact [TikTok support](https://support.tiktok.com).',
+              ].join('\n'),
+            });

@@ -1,0 +1,64 @@
+name: Bug report
+description: Something in Effect House does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public.** Report problems with Effect House features only, not with a user or an account.
+        Don't include usernames, user IDs, email addresses, account details, logs, or screenshots that show personal information.
+  - type: input
+    id: version
+    attributes:
+      label: Effect House version
+      description: Help > About Effect House.
+      placeholder: "5.17.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Editor
+        - Ask AI
+        - Templates
+        - Preview
+        - Publishing tools
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - macOS (Apple silicon)
+        - macOS (Intel)
+        - Windows
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What you did, step by step. For Ask AI, include the prompt if it shows the problem.
+      placeholder: |
+        1. Create a new project from the Face Mask template
+        2. Ask AI: "add sparkles around my face"
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and what happened
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before you submit
+      options:
+        - label: This issue is about an Effect House feature, and it contains no personal or account information.
+          required: true
