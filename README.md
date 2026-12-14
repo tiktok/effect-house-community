@@ -31,6 +31,8 @@ here are closed with a pointer to support.
   a Claude Code and Codex plugin that builds effects without the desktop app
   open.
 - [Effect House guides](https://effecthouse.tiktok.com/learn/guides/)
+- [Effect House community on Discord](https://discord.gg/effecthouse): questions
+  and help from other creators.
 
 ## License
 
