@@ -15,27 +15,20 @@ body:
       placeholder: "5.17.0"
     validations:
       required: true
-  - type: dropdown
+  - type: input
     id: area
     attributes:
       label: Area
-      options:
-        - Editor
-        - Ask AI
-        - Templates
-        - Preview
-        - Publishing tools
-        - Other
+      description: "One of: Editor, Ask AI, Templates, Preview, Publishing tools, Other."
+      placeholder: Ask AI
     validations:
       required: true
-  - type: dropdown
+  - type: input
     id: os
     attributes:
       label: Operating system
-      options:
-        - macOS (Apple silicon)
-        - macOS (Intel)
-        - Windows
+      description: "One of: macOS (Apple silicon), macOS (Intel), Windows."
+      placeholder: macOS (Apple silicon)
     validations:
       required: true
   - type: textarea
@@ -55,6 +48,14 @@ body:
       label: What you expected and what happened
     validations:
       required: true
+  - type: input
+    id: source
+    attributes:
+      label: How was this filed?
+      description: "Effect House fills this in: \"After building an effect (Ask AI)\" or \"On request in Ask AI (/tteh_feedback)\". Leave it empty if you're filing here on GitHub."
+      placeholder: Directly on GitHub
+    validations:
+      required: false
   - type: checkboxes
     id: privacy
     attributes:
